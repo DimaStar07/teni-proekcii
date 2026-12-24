@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тени и проекции</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}main{max-width:980px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}canvas{max-width:100%;background:#fff;border:1px solid #E4E0D6;border-radius:14px;display:block}input[type=range]{width:100%}select{font:inherit;padding:6px 10px;border:1px solid #E4E0D6;border-radius:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #E4E0D6;border-radius:14px;padding:14px}
+.q{font-size:15px;margin:8px 0}.opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left}
+.fb{margin-top:10px;font-size:14px;border-radius:10px;padding:10px 12px;background:#f4f2ec;display:none}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+.sl{display:grid;grid-template-columns:120px 1fr 50px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+</style></head><body><header><h1>Тени и проекции</h1><div class="sub">Пространственное воображение: проекции, сечения, тени. Двигай параметры — ответ проверяется.</div></header>
+<main><div class="tabs" id="tabs"></div><div class="wrap"><div class="panel"><canvas id="cv" width="520" height="400"></canvas><div id="sliders"></div></div><div class="panel"><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="fb" id="fb"></div></div></div></main>
+<script>
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+function clear(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);}
+function proj(p,ax,ay,s){var x=p[0],y=p[1],z=p[2];var x1=x*Math.cos(ay)+z*Math.sin(ay),z1=-x*Math.sin(ay)+z*Math.cos(ay);var y1=y*Math.cos(ax)-z1*Math.sin(ax),z2=y*Math.sin(ax)+z1*Math.cos(ax);return [W/2+x1*s,H/2-y1*s];}
+var SCENES=[
+{name:'Куб: три проекции',q:'На рисунке куб в пространстве. Какой фигурой является проекция куба на горизонтальную плоскость (вид сверху)?',opts:['Треугольник','Квадрат','Шестиугольник','Пятиугольник'],ans:1,
+ sliders:[{max:360,def:20,label:'поворот'},{max:360,def:30,label:'наклон'}],draw:function(v){clear();var a=v[0]*Math.PI/180,b=v[1]*Math.PI/180,s=110;var V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];var P=V.map(function(p){return proj(p,b,a,s);});var E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];ctx.strokeStyle='#17262D';ctx.lineWidth=2;E.forEach(function(e){ctx.beginPath();ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);ctx.stroke();});P.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fillStyle='#B8471C';ctx.fill();});
+  // вид сверху (проекция на xz)
+  var s2=90,ox=110,oy=310;ctx.strokeStyle='#17697F';ctx.lineWidth=2;var V2=V.map(function(p){return [ox+p[0]*s2,oy+p[2]*s2];});[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4]].forEach(function(e){ctx.beginPath();ctx.moveTo(V2[e[0]][0],V2[e[0]][1]);ctx.lineTo(V2[e[1]][0],V2[e[1]][1]);ctx.stroke();});ctx.fillStyle='#5b6b73';ctx.font='13px system-ui';ctx.fillText('вид сверху (проекция на xz)',ox-80,oy+120);}},
+{name:'Сечение куба',q:'Плоскость проходит через середины трёх рёбер куба, выходящих из одной вершины. Какая фигура в сечении?',opts:['Треугольник','Квадрат','Шестиугольник','Прямоугольник'],ans:0,
+ sliders:[{max:100,def:50,label:'сдвиг плоскости'}],draw:function(v){clear();var a=0.6,s=120;var V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];var P=V.map(function(p){return proj(p,0.4,a,s);});var E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];ctx.strokeStyle='#17262D';ctx.lineWidth=2;E.forEach(function(e){ctx.beginPath();ctx.moveTo(P[e[0]][0],P[e[0]][1]);ctx.lineTo(P[e[1]][0],P[e[1]][1]);ctx.stroke();});
+  // плоскость x+y+z = t, t от -0.9 до 0.9; рисуем сечение по рёбрам
+  var t=(v[0]/100*2-1)*1.4;ctx.strokeStyle='#B8471C';ctx.lineWidth=3;var pts=[];
+  E.forEach(function(e){var A=V[e[0]],B=V[e[1]];var fa=A[0]+A[1]+A[2]-t,fb=B[0]+B[1]+B[2]-t;if((fa<0&&fb>0)||(fa>0&&fb<0)){var lam=fa/(fa-fb);var Q=[A[0]+lam*(B[0]-A[0]),A[1]+lam*(B[1]-A[1]),A[2]+lam*(B[2]-A[2])];pts.push(proj(Q,0.4,a,s));}});
+  if(pts.length>1){pts.sort(function(p,q){return Math.atan2(p[1]-H/2,p[0]-W/2)-Math.atan2(q[1]-H/2,q[0]-W/2);});ctx.beginPath();pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.closePath();ctx.stroke();ctx.fillStyle='rgba(184,71,28,.15)';ctx.fill();}
+  ctx.fillStyle='#5b6b73';ctx.font='13px system-ui';ctx.fillText('плоскость x+y+z = '+t.toFixed(2),14,H-14);}},
+{name:'Тень от шеста',q:'Высота солнца над горизонтом 30°, высота шеста 4 м. Какова длина тени?',opts:['2 м','4√3 м ≈ 6,93 м','4 м','8 м'],ans:1,
+ sliders:[{max:80,def:30,label:'угол солнца'},{max:10,def:4,label:'высота, м'}],draw:function(v){clear();var ang=v[0],h=v[1];var len=h/Math.tan(ang*Math.PI/180);if(!isFinite(len))len=40;var scale=Math.min(40,320/Math.max(len,1));var gx=80,gy=320;ctx.strokeStyle='#17262D';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+30,gy);ctx.stroke();ctx.strokeStyle='#2E7D5B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy-h*scale);ctx.stroke();ctx.fillStyle='#B8471C';ctx.fillRect(gx,gy-3,len*scale,4);ctx.strokeStyle='#B8471C';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(gx,gy-h*scale);ctx.lineTo(gx+len*scale,gy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#5b6b73';ctx.font='13px system-ui';ctx.fillText('шест '+h.toFixed(1)+' м · тень '+len.toFixed(2)+' м · угол '+ang+'°',14,H-14);}}
+];
+var cur=0;
+var tabs=document.getElementById('tabs');
+SCENES.forEach(function(s,i){var b=document.createElement('button');b.textContent=s.name;b.onclick=function(){cur=i;render();};tabs.appendChild(b);});
+function render(){
+ [...tabs.children].forEach(function(b,k){b.classList.toggle('on',k===cur);});
+ var s=SCENES[cur];
+ var sl=document.getElementById('sliders');sl.innerHTML='';
+ var vals=s.sliders.map(function(x,i){var d=document.createElement('div');d.className='sl';d.innerHTML='<span>'+x.label+'</span><input type="range" min="'+(x.min||0)+'" max="'+x.max+'" value="'+x.def+'"><b>'+x.def+'</b>';sl.appendChild(d);var inp=d.querySelector('input'),b=d.querySelector('b');inp.oninput=function(){vals[i]=+inp.value;b.textContent=inp.value;s.draw(vals);};return x.def;});
+ s.draw(vals);
+ document.getElementById('q').textContent=s.q;
+ var opts=document.getElementById('opts');opts.innerHTML='';document.getElementById('fb').className='fb';
+ s.opts.forEach(function(o,i){var b=document.createElement('button');b.textContent=o;b.onclick=function(){var fb=document.getElementById('fb');fb.classList.add('show');if(i===s.ans)fb.innerHTML='<span class="ok">Верно!</span> '+o+' — правильный ответ.';else fb.innerHTML='<span class="bad">Неверно.</span> Правильный ответ: '+s.opts[s.ans]+'.';};opts.appendChild(b);});
+}
+render();
+</script></body></html>
