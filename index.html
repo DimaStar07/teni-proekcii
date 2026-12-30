@@ -1,11 +1,24 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тени и проекции</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}main{max-width:980px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}canvas{max-width:100%;background:#fff;border:1px solid #E4E0D6;border-radius:14px;display:block}input[type=range]{width:100%}select{font:inherit;padding:6px 10px;border:1px solid #E4E0D6;border-radius:10px}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тени и проекции</title><style>*{box-sizing:border-box}
+:root{--bg:#0a0e1a;--ink:#e2e8f0;--muted:#94a3b8;--acc:#3b82f6;--vio:#8b5cf6;--line:#232d45;--card:#141b2d;--soft:#1b2438}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,rgba(139,92,246,.13),transparent 60%),radial-gradient(900px 450px at 5% -10%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--ink)}
+header{padding:30px 20px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:clamp(22px,3.2vw,32px);background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px}
+main{max-width:980px;margin:0 auto;padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;transition:all .2s}
+button:hover{border-color:var(--acc);color:#93c5fd;transform:translateY(-2px)}
+button.on{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 6px 18px -8px rgba(59,130,246,.7)}
+canvas{max-width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;display:block;box-shadow:0 12px 32px -16px rgba(0,0,0,.7)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:800px){.wrap{grid-template-columns:1fr}}
-.panel{background:#fff;border:1px solid #E4E0D6;border-radius:14px;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 32px -18px rgba(0,0,0,.7)}
 .q{font-size:15px;margin:8px 0}.opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left}
-.fb{margin-top:10px;font-size:14px;border-radius:10px;padding:10px 12px;background:#f4f2ec;display:none}.fb.show{display:block}
-.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
-.sl{display:grid;grid-template-columns:120px 1fr 50px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.fb{margin-top:10px;font-size:14px;border-radius:10px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);display:none}.fb.show{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ok{color:#4ade80;font-weight:600}.bad{color:#f87171;font-weight:600}
+.sl{display:grid;grid-template-columns:120px 1fr 50px;gap:8px;align-items:center;margin:8px 0;font-size:14px}.sl b{color:#60a5fa}
 </style></head><body><header><h1>Тени и проекции</h1><div class="sub">Пространственное воображение: проекции, сечения, тени. Двигай параметры — ответ проверяется.</div></header>
 <main><div class="tabs" id="tabs"></div><div class="wrap"><div class="panel"><canvas id="cv" width="520" height="400"></canvas><div id="sliders"></div></div><div class="panel"><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="fb" id="fb"></div></div></div></main>
 <script>
